@@ -30,8 +30,18 @@
         "extraResources": [],
         "win": {
             "target": [
-                { "target": "nsis", "arch": ["x64"] },
-                { "target": "zip", "arch": ["x64"] }
+                {
+                    "target": "nsis",
+                    "arch": [
+                        "x64"
+                    ]
+                },
+                {
+                    "target": "zip",
+                    "arch": [
+                        "x64"
+                    ]
+                }
             ]
         },
         "nsis": {
@@ -42,10 +52,10 @@
         }
     },
     "dependencies": {
-        "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.5fb1ada.202612071131",
-        "electron": "^28.0.0"
+        "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.5fb1ada.202612071131"
     },
     "devDependencies": {
+        "electron": "^28.0.0",
         "electron-builder": "^24.13.3"
     }
 }
