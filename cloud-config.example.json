@@ -1,0 +1,5 @@
+{
+  "endpoint": "https://你的应用.app.workbuddy.host",
+  "oauthRelayBaseUrl": "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+  "publishableKey": "wbpk_你的publishableKey"
+}

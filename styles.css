@@ -1,0 +1,577 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: transparent !important;
+  user-select: none;
+}
+
+/* 上下文菜单样式 */
+#context-menu {
+  position: fixed; 
+  width: 170px;    
+  background-color: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  border-radius: 4px;
+  z-index: 2500;
+  overflow: hidden;
+}
+
+.context-menu-option {
+  padding: 8px 15px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.context-menu-option:hover {
+  background-color: #f0f0f0;
+}
+
+#pet {
+  width: 100px;
+  height: 100px;
+  position: fixed; /* 使用fixed定位 */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: transparent !important;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  -webkit-user-drag: none; /* 禁止默认的拖拽行为 */
+  z-index: 1000; /* 确保宠物始终显示在最前面 */
+}
+
+/* ===== 毛线球道具（第二梯队）：鼠标拨动 + 小羊追球顶球 ===== */
+#yarn-ball {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  left: 0;
+  top: 0;
+  z-index: 900; /* 略低于小羊，滚动时小羊可盖住它 */
+  pointer-events: none; /* 窗口全屏穿透，拨球靠全屏坐标判定 */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+  will-change: left, top;
+}
+#yarn-ball.visible {
+  opacity: 1;
+  visibility: visible;
+}
+#yarn-ball .yarn-body {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+/* SVG 矢量球体：球体渐变 + 缠绕线圈 + 绒毛 + 高光，全部在 index.html 内联绘制 */
+#yarn-ball .yarn-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* 线头可探出球体外 */
+  filter: drop-shadow(1px 2px 2px rgba(120, 24, 56, 0.32));
+}
+/* 落地投影：独立于球体，不随滚动旋转，营造贴地真实感 */
+#yarn-ball .yarn-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -3px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 10, 16, 0.35) 0%, rgba(24, 10, 16, 0) 72%);
+  transform: scale(1);
+  pointer-events: none;
+}
+/* 顶球瞬间的小星光 */
+#yarn-ball .yarn-spark {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  font-size: 18px;
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#yarn-ball.hit .yarn-spark { animation: yarn-spark 0.45s ease-out 1; }
+@keyframes yarn-spark {
+  0% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.4); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(1.2); }
+}
+
+/* 追球：身体轻微跃动（复用走路帧，叠加上下颠簸） */
+#pet.chasing {
+  background-image: url('assets/pet-walk-1.png');
+  transition: none;
+  animation: pet-walk 0.42s steps(1, end) infinite;
+}
+#pet.chasing #pet-pupils {
+  background-image: url('assets/eyes/pupils-walk-1.png');
+  animation: pet-walk-pupils 0.42s steps(1, end) infinite;
+}
+/* 顶球扑击：短暂前倾 + 跳跃姿态 */
+#pet.nudging {
+  background-image: url('assets/pet-jump.png');
+  transition: none;
+}
+
+/* ===== 眼睛分层：瞳孔平移 = 眼珠转动；闭眼层盖住瞳孔 = 眨眼 ===== */
+#pet-pupils, #pet-blink {
+  position: absolute;
+  inset: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}
+#pet-pupils {
+  z-index: 1;
+  /* 位移由 renderer.js 写入 CSS 变量；限幅在眼白内，避免瞳孔跑出眼窝 */
+  transform: translate(var(--eye-x, 0px), var(--eye-y, 0px));
+  transition: transform 0.26s cubic-bezier(0.34, 0.8, 0.5, 1);
+}
+#pet-blink {
+  z-index: 2;
+  opacity: 0;
+}
+
+#pet.normal #pet-pupils,
+#pet.bored #pet-pupils,
+#pet.thinking #pet-pupils,
+#pet.sleeping #pet-pupils {
+  background-image: url('assets/eyes/pupils-normal.png');
+}
+#pet.happy #pet-pupils,
+#pet.jump #pet-pupils {
+  background-image: url('assets/eyes/pupils-jump.png');
+}
+#pet.dance #pet-pupils,
+#pet.working #pet-pupils {
+  background-image: url('assets/eyes/pupils-dance.png');
+}
+#pet.angry #pet-pupils,
+#pet.attention #pet-pupils,
+#pet.flying #pet-pupils,
+#pet.failed #pet-pupils {
+  background-image: url('assets/eyes/pupils-roll.png');
+}
+#pet.walking #pet-pupils {
+  background-image: url('assets/eyes/pupils-walk-1.png');
+  animation: pet-walk-pupils 0.52s steps(1, end) infinite;
+}
+/* 二段跳蜷球帧自带画好的眼睛，不再叠加独立眼睛层 */
+#pet.roll #pet-pupils,
+#pet.roll #pet-blink {
+  display: none;
+}
+
+/* 闭眼层仅在站立类状态启用，周期性眨眼（含一次双眨） */
+#pet.normal #pet-blink,
+#pet.bored #pet-blink,
+#pet.thinking #pet-blink,
+#pet.sleeping #pet-blink {
+  background-image: url('assets/eyes/blink-normal.png');
+  animation: pet-blink 5.4s ease-in-out infinite;
+}
+#pet.attention #pet-blink {
+  background-image: url('assets/eyes/blink-roll.png');
+  animation: pet-blink 5.4s ease-in-out infinite;
+}
+
+@keyframes pet-blink {
+  0%, 88%, 100% { opacity: 0; }
+  90%, 92% { opacity: 1; }
+  94%, 96% { opacity: 0; }
+  98% { opacity: 1; }
+}
+
+/* ===== 趣味动作道具层（默认全部隐藏，按状态显隐） ===== */
+#pet-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+#pet-fx .fx {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+#pet-fx .fx i {
+  position: absolute;
+  display: block;
+  opacity: 0;
+}
+
+/* --- 伸懒腰打哈欠 --- */
+#pet.stretching {
+  background-image: url('assets/pet-normal.png');
+  animation: pet-stretch 2.4s ease-in-out 1 forwards;
+  transform-origin: 50% 100%;
+}
+@keyframes pet-stretch {
+  0%, 100% { transform: scale(var(--pet-scale, 1)); }
+  18% { transform: scale(calc(var(--pet-scale, 1) * 1.06), calc(var(--pet-scale, 1) * 0.9)) translateY(8%); }
+  45% { transform: scale(calc(var(--pet-scale, 1) * 0.92), calc(var(--pet-scale, 1) * 1.14)) translateY(-6%); }
+  72% { transform: scale(calc(var(--pet-scale, 1) * 1.03), calc(var(--pet-scale, 1) * 0.97)) translateY(2%); }
+}
+
+/* --- 打瞌睡点头：眼睛层常闭 + Zzz 上浮 --- */
+#pet.nodding {
+  background-image: url('assets/pet-sleep.png');
+  animation: pet-nod 2.2s ease-in-out infinite;
+  transform-origin: 50% 88%;
+}
+/* 闭眼图自带眼睛，隐藏独立眼睛分层避免睁眼瞳孔叠加 */
+#pet.nodding #pet-pupils,
+#pet.nodding #pet-blink { display: none; }
+@keyframes pet-nod {
+  0%, 100% { transform: scale(var(--pet-scale, 1)) rotate(0deg) translateY(0); }
+  30% { transform: scale(var(--pet-scale, 1)) rotate(9deg) translateY(4%); }
+  55% { transform: scale(var(--pet-scale, 1)) rotate(2deg) translateY(1%); }
+  75% { transform: scale(var(--pet-scale, 1)) rotate(11deg) translateY(5%); }
+}
+#pet.nodding #pet-fx .fx-zzz {
+  opacity: 1;
+  right: -6%;
+  top: 8%;
+  font-size: 20px;
+  font-weight: 500;
+  color: #6b7fa8;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  animation: fx-zzz 2.2s ease-in-out infinite;
+}
+@keyframes fx-zzz {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(12px, -22px) scale(1.15); }
+}
+
+/* --- 抖毛掉绒：高频轻抖 + 绒毛飘落 --- */
+#pet.shaking {
+  background-image: url('assets/pet-normal.png');
+  animation: pet-shake 0.45s ease-in-out 4;
+  transform-origin: 50% 70%;
+}
+#pet.stretching #pet-pupils { background-image: url('assets/eyes/pupils-normal.png'); }
+#pet.shaking #pet-pupils { background-image: url('assets/eyes/pupils-normal.png'); }
+@keyframes pet-shake {
+  0%, 100% { transform: scale(var(--pet-scale, 1)) translateX(0) rotate(0deg); }
+  25% { transform: scale(var(--pet-scale, 1)) translateX(-5px) rotate(-4deg); }
+  75% { transform: scale(var(--pet-scale, 1)) translateX(5px) rotate(4deg); }
+}
+#pet.shaking #pet-fx .fx-fluff { opacity: 1; }
+#pet.shaking #pet-fx .fx-fluff i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fdfaf2;
+  box-shadow: 0 0 0 1px rgba(120, 100, 70, 0.12);
+  animation: fx-fluff 1.6s linear infinite;
+}
+#pet.shaking #pet-fx .fx-fluff i:nth-child(1) { left: 22%; top: 30%; animation-delay: 0s; }
+#pet.shaking #pet-fx .fx-fluff i:nth-child(2) { left: 40%; top: 24%; animation-delay: 0.4s; }
+#pet.shaking #pet-fx .fx-fluff i:nth-child(3) { left: 62%; top: 32%; animation-delay: 0.8s; }
+#pet.shaking #pet-fx .fx-fluff i:nth-child(4) { left: 76%; top: 26%; animation-delay: 1.2s; }
+#pet.shaking #pet-fx .fx-fluff i:nth-child(5) { left: 30%; top: 40%; animation-delay: 0.6s; }
+#pet.shaking #pet-fx .fx-fluff i:nth-child(6) { left: 68%; top: 42%; animation-delay: 1.0s; }
+@keyframes fx-fluff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-14px, 48px) scale(1.1); }
+}
+
+@keyframes pet-walk-pupils {
+  0%   { background-image: url('assets/eyes/pupils-walk-1.png'); }
+  25%  { background-image: url('assets/eyes/pupils-walk-2.png'); }
+  50%  { background-image: url('assets/eyes/pupils-walk-3.png'); }
+  75%  { background-image: url('assets/eyes/pupils-walk-4.png'); }
+  100% { background-image: url('assets/eyes/pupils-walk-1.png'); }
+}
+
+#pet.normal {
+  background-image: url('assets/pet-normal.png');
+}
+
+#pet.happy {
+  background-image: url('assets/pet-jump.png');
+}
+
+/* 一段跳：JS 逐帧驱动位置，禁用 transform 过渡避免拖尾 */
+#pet.jump {
+  background-image: url('assets/pet-jump.png');
+  transition: none;
+}
+
+/* 二段跳：仿《光·遇》把站立小羊蜷成圆球前滚翻一周（保留羊毛质感与羊脸）
+   8 帧逐帧：正脸→半藏→快藏→藏脸(后脑勺)→仰脸→转正中→转下→正脸收势，
+   脸先藏进球背面再从上方翻出，过渡连贯；时长 0.7s 匹配二段跳总时长 */
+#pet.roll {
+  background-image: url('assets/pet-curl-1.png');
+  transition: none;
+  animation: curl-roll 0.7s steps(1) 1 forwards;
+}
+
+@keyframes curl-roll {
+  0%,   12.4% { background-image: url('assets/pet-curl-1.png'); }
+  12.5%,24.9% { background-image: url('assets/pet-curl-2.png'); }
+  25%,  37.4% { background-image: url('assets/pet-curl-3.png'); }
+  37.5%,49.9% { background-image: url('assets/pet-curl-4.png'); }
+  50%,  62.4% { background-image: url('assets/pet-curl-5.png'); }
+  62.5%,74.9% { background-image: url('assets/pet-curl-6.png'); }
+  75%,  87.4% { background-image: url('assets/pet-curl-7.png'); }
+  87.5%,100%  { background-image: url('assets/pet-curl-8.png'); }
+}
+
+/* 跟随鼠标行走：4 帧左右交替的连贯走路动画（steps 硬切帧，无过渡） */
+#pet.walking {
+  background-image: url('assets/pet-walk-1.png');
+  transition: none;
+  animation: pet-walk 0.52s steps(1, end) infinite;
+}
+
+@keyframes pet-walk {
+  0%   { background-image: url('assets/pet-walk-1.png'); }
+  25%  { background-image: url('assets/pet-walk-2.png'); }
+  50%  { background-image: url('assets/pet-walk-3.png'); }
+  75%  { background-image: url('assets/pet-walk-4.png'); }
+  100% { background-image: url('assets/pet-walk-1.png'); }
+}
+
+#pet.bored {
+  background-image: url('assets/pet-bored.png');
+}
+
+#pet.dance {
+  background-image: url('assets/pet-dance.png');
+  animation: dance 1s infinite alternate;
+}
+
+/* 撒娇打滚：原地翻滚（JS 逐帧驱动位置与旋转） */
+#pet.flying {
+  background-image: url('assets/pet-roll.png');
+  transition: none; /* 位置/旋转由 JS 逐帧驱动，禁用过渡防止拖尾 */
+}
+
+/* L2 工作状态样式（hooks 驱动） */
+#pet.thinking {
+  background-image: url('assets/pet-bored.png');
+  animation: thinking 0.8s ease-in-out infinite;
+}
+
+/* 工作中 = 一蹦一跳走路图，贴合"忙碌小羊"的感觉 */
+#pet.working {
+  background-image: url('assets/pet-dance.png');
+  animation: working 0.6s ease-in-out infinite;
+}
+
+#pet.sleeping {
+  background-image: url('assets/pet-bored.png');
+  animation: sleeping 2s ease-in-out infinite;
+}
+
+#pet.attention {
+  background-image: url('assets/pet-angry.png');
+  animation: attention 1s ease-in-out infinite;
+}
+
+/* L4 任务失败状态（hooks 探测工具报错/Notification error） */
+#pet.failed {
+  background-image: url('assets/pet-roll.png');
+  animation: failed 0.5s ease-in-out infinite;
+}
+
+/* ===== 状态彩蛋道具：工作敲键盘 / 思考冒灯泡 / 完成撒花举杯 ===== */
+/* 思考：pet-bored + 头顶灯泡忽明忽暗 */
+#pet.thinking #pet-fx .fx-bulb {
+  opacity: 1;
+  right: 2%;
+  top: -14%;
+  font-size: 22px;
+  animation: fx-bulb 1.6s ease-in-out infinite;
+}
+@keyframes fx-bulb {
+  0%, 100% { opacity: 0.45; transform: rotate(-8deg) scale(0.92); }
+  50% { opacity: 1; transform: rotate(8deg) scale(1.08); }
+}
+
+/* 工作：一蹦一跳 + 身前小键盘哒哒 */
+#pet.working #pet-fx .fx-keyboard {
+  opacity: 1;
+  left: 50%;
+  bottom: 12%;
+  font-size: 17px;
+  transform: translateX(-50%);
+  animation: fx-keyboard 0.3s ease-in-out infinite alternate;
+}
+@keyframes fx-keyboard {
+  0% { transform: translateX(-50%) translateY(0) rotate(-3deg); }
+  100% { transform: translateX(-50%) translateY(2px) rotate(3deg); }
+}
+
+/* 完成：撒花 + 举杯，pet-jump 跳跃姿态 */
+#pet.happy #pet-fx .fx-cup {
+  opacity: 1;
+  right: 0;
+  top: 6%;
+  font-size: 24px;
+  animation: fx-cup 1.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes fx-cup {
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  50% { transform: rotate(10deg) translateY(-6px); }
+}
+#pet.happy #pet-fx .fx-confetti { opacity: 1; }
+#pet.happy #pet-fx .fx-confetti i {
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  animation: fx-confetti 1.5s linear infinite;
+}
+#pet.happy #pet-fx .fx-confetti i:nth-child(3n+1) { background: #ff6b8a; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(3n+2) { background: #ffc947; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(3n) { background: #5ec8c0; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(1) { left: 8%; animation-delay: 0s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(2) { left: 20%; animation-delay: 0.3s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(3) { left: 32%; animation-delay: 0.7s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(4) { left: 44%; animation-delay: 0.1s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(5) { left: 56%; animation-delay: 0.9s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(6) { left: 68%; animation-delay: 0.5s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(7) { left: 80%; animation-delay: 0.2s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(8) { left: 90%; animation-delay: 0.8s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(9) { left: 14%; animation-delay: 1.1s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(10) { left: 50%; animation-delay: 1.3s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(11) { left: 74%; animation-delay: 1.0s; }
+#pet.happy #pet-fx .fx-confetti i:nth-child(12) { left: 36%; animation-delay: 0.6s; }
+@keyframes fx-confetti {
+  0% { opacity: 0; transform: translate(0, -14px) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, 96px) rotate(220deg); }
+}
+
+@keyframes thinking {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes working {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes sleeping {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+}
+
+@keyframes attention {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* 失败抖动：左右快速摇晃，比 attention 的闪烁更"出事了" */
+@keyframes failed {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-4px) rotate(-6deg); }
+  40% { transform: translateX(4px) rotate(6deg); }
+  60% { transform: translateX(-4px) rotate(-6deg); }
+  80% { transform: translateX(4px) rotate(6deg); }
+}
+
+#pet.angry {
+  background-image: url('assets/pet-angry.png');
+}
+
+@keyframes dance {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-10px); }
+}
+
+#hover-menu-container {
+  position: fixed;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  pointer-events: none; /* 默认不接收鼠标事件，但内部按钮会单独接收 */
+  z-index: 999;
+}
+
+.hover-menu-button {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+  transform: scale(1);
+  user-select: none;
+  pointer-events: auto; /* 按钮可以接收鼠标事件 */
+  z-index: 1001;
+}
+
+.hover-menu-button:hover {
+  transform: scale(1.1);
+}
+
+/* 统一气泡：桌宠日常说话 + WorkBuddy 状态提示共用，浅色底深色字，可换行 */
+#task-bubble {
+  position: fixed;
+  max-width: 240px;
+  background: #ffffff;
+  color: #2c2c2c;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1002; /* 高于宠物与蛛丝 */
+  pointer-events: none; /* 气泡只读，不挡鼠标 */
+  white-space: normal;
+  word-break: break-all;
+  -webkit-app-region: no-drag;
+}
+
+#task-bubble:after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 24px;
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: #ffffff transparent;
+}
+.tool-container {
+  position: absolute;
+  z-index: 999;
+}
+
+.tool {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+  background-color: #4a90e2;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.tool:hover {
+  transform: scale(1.1);
+}

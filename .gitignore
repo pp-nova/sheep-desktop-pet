@@ -1,0 +1,26 @@
+# ===== 隐私优先：所有个人配置一律不进仓库 =====
+# 用户自己的云服务 publicConfig（endpoint/publishableKey 等），首次运行后自动生成在系统用户目录
+cloud-config.json
+# 备用接口的 API Key（保存在系统用户目录）
+chat-config.json
+# 本机偏好设置
+settings.json
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.log
+
+# 开发中间产物（对使用者无用，不进仓库）
+walk-frames-raw/
+assets/二段跳光球/
+assets/二段跳前滚翻/
+assets/蜷缩成球/
+小羊眼珠/
+*.py
+Kept_the_EXACT*.png
+
+# 系统文件
+.DS_Store
+Thumbs.db

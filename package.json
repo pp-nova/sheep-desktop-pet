@@ -1,0 +1,51 @@
+{
+    "name": "desktop-pet",
+    "version": "1.0.0",
+    "description": "小羊桌宠 - WorkBuddy 联动桌面宠物",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "dist": "electron-builder --win",
+        "dist:dir": "electron-builder --win --dir"
+    },
+    "build": {
+        "appId": "com.workbuddy.sheeppet",
+        "productName": "小羊桌宠",
+        "files": [
+            "main.js",
+            "renderer.js",
+            "index.html",
+            "styles.css",
+            "chat.js",
+            "chat.html",
+            "chat.css",
+            "setting.js",
+            "settings.html",
+            "web-tools.js",
+            "cloud-config.example.json",
+            "assets/*.png",
+            "assets/eyes/*.png",
+            "package.json"
+        ],
+        "extraResources": [],
+        "win": {
+            "target": [
+                { "target": "nsis", "arch": ["x64"] },
+                { "target": "zip", "arch": ["x64"] }
+            ]
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true
+        }
+    },
+    "dependencies": {
+        "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.5fb1ada.202612071131",
+        "electron": "^28.0.0"
+    },
+    "devDependencies": {
+        "electron-builder": "^24.13.3"
+    }
+}

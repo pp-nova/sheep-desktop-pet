@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>小羊助理</title>
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+  <div id="titlebar">
+    <div class="title">🐑 小羊助理</div>
+    <div class="title-actions">
+      <button id="clear-btn" title="新对话">🧹</button>
+      <button id="settings-btn" title="设置">⚙</button>
+      <button id="close-btn" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div id="messages">
+    <div class="msg assistant">
+      <div class="avatar">🐑</div>
+      <div class="bubble">嗨！我是小羊助理～ 能联网查资料、搜网页、读取网页内容。<br>💡 首次使用请点右上角 ⚙ 接入你自己的 WorkBuddy 云服务（填写你的 publicConfig），之后在任意应用选中文字按 <b>Ctrl+Alt+E</b> 即可让我解释、翻译、总结或润色～</div>
+    </div>
+  </div>
+
+  <div id="settings-panel" style="display:none;">
+    <div class="setting-title">① 接入你自己的 WorkBuddy 云服务</div>
+    <div class="setting-note">填入你自己的 publicConfig（从你的 WorkBuddy 云应用获取）。配置只保存在本机，不会随程序分发，也不会消耗作者的积分。</div>
+    <label>Endpoint</label>
+    <input id="cloud-endpoint" placeholder="https://你的应用.app.workbuddy.host">
+    <label>Publishable Key</label>
+    <input id="cloud-pkey" placeholder="wbpk_...">
+    <label>OAuth 中转地址（可选）</label>
+    <input id="cloud-oauth" placeholder="https://www.workbuddy.cn/v2/as/genie-baas/oauth">
+    <div class="settings-actions">
+      <button id="cloud-save" class="primary">保存云服务</button>
+      <span id="cloud-status" class="setting-status"></span>
+    </div>
+
+    <div class="setting-divider"></div>
+    <div class="setting-title">② 备用接口（可选，仅无云服务时需要）</div>
+    <label>接口地址</label>
+    <input id="cfg-base" placeholder="https://api.openai.com/v1">
+    <label>API Key</label>
+    <input id="cfg-key" type="password" placeholder="sk-...">
+    <label>模型名称</label>
+    <input id="cfg-model" placeholder="gpt-4o-mini">
+    <div class="setting-note">若已接入上方云服务，这里无需填写。仅在未配置云服务时才需要；密钥仅保存在本机。</div>
+    <div class="settings-actions">
+      <button id="cfg-save" class="primary">保存备用接口</button>
+      <button id="cfg-cancel">取消</button>
+    </div>
+  </div>
+
+  <!-- 划词即问：选中文字后按 Ctrl+Alt+E，这里显示选区并提供快捷意图 -->
+  <div id="selection-context" style="display:none;">
+    <div class="sel-head">
+      <span class="sel-title">📌 已选中文字</span>
+      <button id="sel-close" title="关闭划词">✕</button>
+    </div>
+    <div id="sel-text"></div>
+    <div class="sel-actions">
+      <button class="sel-intent" data-intent="explain">解释</button>
+      <button class="sel-intent" data-intent="translate">翻译</button>
+      <button class="sel-intent" data-intent="summary">总结</button>
+      <button class="sel-intent" data-intent="polish">润色</button>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <textarea id="user-input" rows="2" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+    <button id="send-btn">发送</button>
+  </div>
+
+  <script src="chat.js"></script>
+</body>
+</html>

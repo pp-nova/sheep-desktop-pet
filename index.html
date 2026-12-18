@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>桌面宠物</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 简化结构，只保留宠物和对话泡泡 -->
+  <div id="pet" class="normal">
+    <!-- 眼睛独立分层：瞳孔层可平移（眼珠转动），闭眼层周期性盖住瞳孔（眨眼） -->
+    <div id="pet-pupils"></div>
+    <div id="pet-blink"></div>
+    <!-- 趣味动作道具层：Zzz / 灯泡 / 键盘 / 奖杯 / 彩带 / 绒毛，按状态显隐 -->
+    <div id="pet-fx" aria-hidden="true">
+      <span class="fx fx-zzz">Z z z</span>
+      <span class="fx fx-bulb">💡</span>
+      <span class="fx fx-keyboard">⌨️</span>
+      <span class="fx fx-cup">🏆</span>
+      <span class="fx fx-confetti">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span class="fx fx-fluff">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+    </div>
+  </div>
+  <!-- 毛线球道具（第二梯队）：独立于小羊，在地面滚动；鼠标划过拨球、小羊追球顶球 -->
+  <div id="yarn-ball" aria-hidden="true">
+    <div class="yarn-shadow"></div>
+    <div class="yarn-body">
+      <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ybGrad" cx="33%" cy="27%" r="78%">
+            <stop offset="0%" stop-color="#ffe6f0"/>
+            <stop offset="42%" stop-color="#fa95b7"/>
+            <stop offset="78%" stop-color="#e0618d"/>
+            <stop offset="100%" stop-color="#b52e5d"/>
+          </radialGradient>
+          <clipPath id="ybClip"><circle cx="50" cy="50" r="41"/></clipPath>
+        </defs>
+        <!-- 球体：左上受光、右下入影的体积渐变 -->
+        <circle cx="50" cy="50" r="41" fill="url(#ybGrad)"/>
+        <!-- 缠绕线圈：暗缝在下、亮线在上，制造一圈圈毛线的圆柱立体感 -->
+        <g clip-path="url(#ybClip)" fill="none" stroke-linecap="round">
+          <g stroke="#a42a57" stroke-opacity="0.42" stroke-width="4.6">
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(0 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(26 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(52 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(78 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(104 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(130 50 50)"/>
+            <ellipse cx="50" cy="51" rx="41" ry="13" transform="rotate(156 50 50)"/>
+          </g>
+          <g stroke="#ffd8e7" stroke-opacity="0.66" stroke-width="1.9">
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(0 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(26 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(52 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(78 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(104 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(130 50 49)"/>
+            <ellipse cx="50" cy="49" rx="41" ry="13" transform="rotate(156 50 49)"/>
+          </g>
+          <g stroke="#c6416f" stroke-opacity="0.30" stroke-width="2.8">
+            <ellipse cx="50" cy="50" rx="41" ry="24" transform="rotate(12 50 50)"/>
+            <ellipse cx="50" cy="50" rx="41" ry="24" transform="rotate(72 50 50)"/>
+            <ellipse cx="50" cy="50" rx="41" ry="24" transform="rotate(132 50 50)"/>
+          </g>
+          <!-- 偏心短线：打破中心同心交叉形成的空心圆，让线头铺满球心 -->
+          <g stroke="#a42a57" stroke-opacity="0.36" stroke-width="4.2">
+            <ellipse cx="45" cy="47" rx="29" ry="10" transform="rotate(38 45 47)"/>
+            <ellipse cx="55" cy="48" rx="29" ry="10" transform="rotate(95 55 48)"/>
+            <ellipse cx="47" cy="55" rx="29" ry="10" transform="rotate(148 47 55)"/>
+            <ellipse cx="53" cy="44" rx="24" ry="9" transform="rotate(8 53 44)"/>
+          </g>
+          <g stroke="#ffd8e7" stroke-opacity="0.58" stroke-width="1.7">
+            <ellipse cx="45" cy="46" rx="29" ry="10" transform="rotate(38 45 46)"/>
+            <ellipse cx="55" cy="47" rx="29" ry="10" transform="rotate(95 55 47)"/>
+            <ellipse cx="47" cy="54" rx="29" ry="10" transform="rotate(148 47 54)"/>
+            <ellipse cx="53" cy="43" rx="24" ry="9" transform="rotate(8 53 43)"/>
+          </g>
+        </g>
+        <!-- 绒毛边缘：虚线圆周形成细密短毛刺 -->
+        <circle cx="50" cy="50" r="43" fill="none" stroke="#ffc2d7" stroke-width="4.5" stroke-dasharray="1 2.9" opacity="0.42"/>
+        <!-- 高光：柔光斑 + 亮点 -->
+        <ellipse cx="33" cy="27" rx="11" ry="6.5" fill="#fff" opacity="0.52" transform="rotate(-32 33 27)"/>
+        <circle cx="29" cy="23" r="2.1" fill="#fff" opacity="0.82"/>
+        <!-- 松脱的线头：滚动时会跟着甩动 -->
+        <path d="M 84 60 Q 94 66 90 76 Q 88 82 94 85" fill="none" stroke="#ed719a" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="yarn-spark">✨</span>
+  </div>
+  <!-- 统一气泡：日常说话 + WorkBuddy 状态提示共用一个 -->
+  <div id="task-bubble" style="display: none;"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
