@@ -1,7 +1,7 @@
 {
-    "name": "desktop-pet",
+    "name": "sheep-desktop-pet",
     "version": "1.0.0",
-    "description": "小羊桌宠 - WorkBuddy 联动桌面宠物",
+    "description": "A bipedal sheep desktop pet that follows your cursor, rolls around, and comes with a WorkBuddy-powered assistant for web search & chat.",
     "main": "main.js",
     "scripts": {
         "start": "electron .",

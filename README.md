@@ -1,5 +1,7 @@
 # 🐑 小羊桌宠（WorkBuddy 联动版）
 
+> A bipedal sheep desktop pet that follows your cursor, rolls around, and comes with a WorkBuddy-powered assistant for web search & chat.
+
 一只会待机、走路、跳跃、翻滚的双脚站立小绵羊桌宠，双击可打开「小羊助理」——一个能联网搜索、抓取网页、划词即问的 AI 助手。
 
 > **隐私优先**：本仓库不包含任何作者的云服务凭证。每个使用者接入**自己的** WorkBuddy 云服务，消耗自己的积分。你的配置只保存在本机，不会上传、不会随程序分发。
